@@ -2,10 +2,7 @@ extern int __main_void(void);
 extern int __wali_startup(void);
 extern int __wali_cleanup(void);
 
-void __wali_proc_exit(int) __attribute((
-  __import_module__("wali"),
-  __import_name__("__proc_exit")
-));
+_Noreturn void exit(int);
 
 __attribute__((export_name("_start")))
 void _start(void) {
@@ -28,5 +25,6 @@ void _start(void) {
     r = s;
   }
 exit_label:
-  __wali_proc_exit(r);
+  // This also runs `atexit` handlers and flushes the standard streams
+  exit(r);
 }
