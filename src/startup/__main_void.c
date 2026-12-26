@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 #include "init_env.h"
 #include "atomic.h"
 
@@ -36,8 +37,15 @@ int __wali_cleanup(void) {
 }
 
 
+/* A main that also takes the environment, which clang doesn't rename */
+__attribute__((__weak__))
+extern int __main_argc_argv_envp(int argc, char *argv[], char *envp[]) __asm__("main");
+
 /* User Main Function with args that clang generates */
-int __main_argc_argv(int argc, char *argv[]);
+__attribute__((__weak__))
+int __main_argc_argv(int argc, char *argv[]) {
+  return __main_argc_argv_envp(argc, argv, __environ);
+}
 
 /* Main void if not defined by clang (i.e, if the argument main is used) */
 __attribute__((__weak__, nodebug))
